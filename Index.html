@@ -1,0 +1,113 @@
+import { useState } from "react";
+
+// Mock leaderboard data (replace with real API later)
+const mockUsers = [
+  { username: "alice", wallet: "0x123", rank: 1, points: 120 },
+  { username: "bob", wallet: "0x456", rank: 2, points: 100 },
+  { username: "charlie", wallet: "0x789", rank: 3, points: 80 },
+  { username: "dave", wallet: "0xabc", rank: 4, points: 60 },
+  { username: "eve", wallet: "0xdef", rank: 5, points: 50 },
+];
+
+// Mock API fetch function
+async function fetchUserData(input) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const user = mockUsers.find(
+        (u) =>
+          u.username.toLowerCase() === input.toLowerCase() ||
+          u.wallet.toLowerCase() === input.toLowerCase()
+      );
+      resolve(user || null);
+    }, 500); // simulate API delay
+  });
+}
+
+export default function Home() {
+  const [input, setInput] = useState("");
+  const [userData, setUserData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const checkRank = async () => {
+    setLoading(true);
+    setError("");
+    setUserData(null);
+
+    if (!input) {
+      setError("Please enter a username or wallet ID");
+      setLoading(false);
+      return;
+    }
+
+    const data = await fetchUserData(input);
+    if (data) setUserData(data);
+    else setError("User not found");
+
+    setLoading(false);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-100 flex flex-col items-center p-6">
+      <h1 className="text-3xl font-bold mb-6">Zama Rank Checker</h1>
+
+      {/* Input */}
+      <div className="flex mb-4 w-full max-w-md">
+        <input
+          type="text"
+          placeholder="Enter username or wallet ID"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          className="flex-1 px-4 py-2 rounded-l-lg border border-gray-300 focus:outline-none"
+        />
+        <button
+          onClick={checkRank}
+          className="bg-blue-500 text-white px-4 py-2 rounded-r-lg hover:bg-blue-600"
+        >
+          Check
+        </button>
+      </div>
+
+      {/* Loading */}
+      {loading && <p className="mb-4">Loading...</p>}
+
+      {/* Error */}
+      {error && <p className="text-red-500 mb-4">{error}</p>}
+
+      {/* User Data */}
+      {userData && (
+        <div className="bg-white p-6 rounded-lg shadow-md w-full max-w-md text-center mb-8">
+          <h2 className="text-xl font-semibold mb-2">{userData.username}</h2>
+          <p className="text-gray-700">Wallet: {userData.wallet}</p>
+          <p className="text-gray-700">Rank: {userData.rank}</p>
+          <p className="text-gray-700">Points: {userData.points}</p>
+        </div>
+      )}
+
+      {/* Top Leaderboard */}
+      <div className="w-full max-w-md">
+        <h3 className="text-2xl font-semibold mb-4 text-center">Top Leaderboard</h3>
+        <table className="min-w-full bg-white rounded-lg shadow-md">
+          <thead>
+            <tr className="bg-blue-500 text-white">
+              <th className="py-2 px-4">Rank</th>
+              <th className="py-2 px-4">Username</th>
+              <th className="py-2 px-4">Wallet</th>
+              <th className="py-2 px-4">Points</th>
+            </tr>
+          </thead>
+          <tbody>
+            {mockUsers.map((user) => (
+              <tr key={user.wallet} className="border-b text-center">
+                <td className="py-2 px-4">{user.rank}</td>
+                <td className="py-2 px-4">{user.username}</td>
+                <td className="py-2 px-4">{user.wallet}</td>
+                <td className="py-2 px-4">{user.points}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
